@@ -90,7 +90,7 @@ export const getProjects = async () => {
     try {
         const response = await puter.workers.exec(`${PUTER_WORKER_URL}/api/projects/list`, { method: 'GET' });
         if (!response.ok){
-            console.log("Filed to fetch history", await response.text());
+            console.error("Failed to fetch history", await response.text());
             return [];
         }
 

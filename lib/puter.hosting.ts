@@ -1,10 +1,23 @@
 import puter from "@heyputer/puter.js";
-import { createHostingSlug, fetchBlobFromUrl, getHostedUrl, getImageExtension, HOSTING_CONFIG_KEY, imageUrlToPngBlob, isHostedUrl } from "./utils";
+import { createHostingSlug, fetchBlobFromUrl, getHostedUrl, getImageExtension, HOSTING_CONFIG_KEY, imageUrlToPngBlob, isHostedUrl, LEGACY_HOSTING_CONFIG_KEY } from "./utils";
 
 export const getOrCreateHostingConfig = async (): Promise<HostingConfig | null> => {
     const existing = (await puter.kv.get(HOSTING_CONFIG_KEY)) as HostingConfig | null;
 
     if (existing?.subdomain) return { subdomain: existing.subdomain };
+
+    try {
+        const legacy = (await puter.kv.get(LEGACY_HOSTING_CONFIG_KEY)) as HostingConfig | null;
+
+        if (legacy?.subdomain) {
+            const record = { subdomain: legacy.subdomain };
+            await puter.kv.set(HOSTING_CONFIG_KEY, record);
+            await puter.kv.del(LEGACY_HOSTING_CONFIG_KEY);
+            return record;
+        }
+    } catch (e) {
+        console.error(`Could not migrate legacy hosting config: ${e}`);
+    }
 
     const subdomain = createHostingSlug();
 

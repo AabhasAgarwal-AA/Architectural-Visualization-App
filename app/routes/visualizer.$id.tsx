@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate, useOutletContext, useParams } from "react-router"
+import { useNavigate, useOutletContext, useParams } from "react-router"
 import { generate3DView } from "../../lib/ai.action";
 import { Box, Download, RefreshCcw, Share2, X } from "lucide-react";
 import Button from "../../components/ui/Button";
@@ -30,7 +30,7 @@ const VisualizerId = () => {
   }
 
   const runGeneration = async (item: DesignItem) => {
-    if(!id || item.sourceImage){
+    if(!id || !item.sourceImage){
       return;
     }
 
@@ -118,7 +118,7 @@ const VisualizerId = () => {
         <div className="brand">
           <Box className="logo" />
           <span className="name">
-            Roomie 
+            Roomify
           </span>
         </div>
         <Button variant="ghost" size="sm" onClick={handleBack} className="exit">

@@ -9,8 +9,8 @@ import { createProject, getProjects } from "../../lib/puter.action";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "Roomify — AI Architectural Visualizer" },
+    { name: "description", content: "Turn 2D floor plans into photorealistic 3D renders." },
   ];
 }
 
@@ -24,6 +24,8 @@ export default function Home() {
       if (isCreatingProjectRef.current) {
         return false;
       }
+      isCreatingProjectRef.current = true;
+
       const newId = Date.now().toString();
       const name = `Residence ${newId}`;
 
@@ -46,7 +48,7 @@ export default function Home() {
       navigate(`/visualizer/${newId}`, {
         state: {
           initialImage: saved.sourceImage,
-          initialRendered: saved.renderedImage || null,
+          initialRender: saved.renderedImage || null,
           name
         }
       });
@@ -77,11 +79,11 @@ export default function Home() {
             <div className="pulse">
             </div>
           </div>
-          <p>Introducing Roomie</p>
+          <p>Introducing Roomify</p>
         </div>
 
-        <h1>Build beautiful spaces at the speed of thought with Roomie</h1>
-        <p className="subtitle">Roomie is an AI-firsh design enviroment that helps you visulaize, render and ship architectural pojects faster than ever</p>
+        <h1>Build beautiful spaces at the speed of thought with Roomify</h1>
+        <p className="subtitle">Roomify is an AI-first design environment that helps you visualize, render and ship architectural projects faster than ever</p>
 
         <div className="actions">
           <a href="#upload" className="cta">
