@@ -21,8 +21,10 @@ export const GRID_COLOR = "#3B82F6";
 // HTTP Status Codes
 export const UNAUTHORIZED_STATUSES = [401, 403];
 
-// Image Dimensions
-export const IMAGE_RENDER_DIMENSION = 1024;
+// Image generation
+export const IMAGE_MODEL = "gemini-nano-banana-3";
+export const IMAGE_RENDER_RATIO = { w: 1, h: 1 };
+export const IMAGE_QUALITY = "2K";
 
 export const ROOMIFY_RENDER_PROMPT = `
 TASK: Convert the input 2D floor plan into a **photorealistic, top‑down 3D architectural render**.

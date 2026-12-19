@@ -1,5 +1,5 @@
 import puter from "@heyputer/puter.js";
-import { ROOMIFY_RENDER_PROMPT } from "./contants";
+import { IMAGE_MODEL, IMAGE_QUALITY, IMAGE_RENDER_RATIO, ROOMIFY_RENDER_PROMPT } from "./contants";
 
 
 export const fetchAsDataUrl = async (url: string): Promise<string> => {
@@ -19,6 +19,22 @@ export const fetchAsDataUrl = async (url: string): Promise<string> => {
     });
 };
 
+const logRenderedSize = async (dataUrl: string) => {
+    if (typeof window === "undefined") return;
+
+    try {
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = dataUrl;
+        });
+        console.info(`Render returned ${img.naturalWidth}x${img.naturalHeight} (requested ${IMAGE_QUALITY}, model ${IMAGE_MODEL})`);
+    } catch {
+        // diagnostics only
+    }
+};
+
 export const generate3DView = async({ sourceImage }: Generate3DViewParams) => {
     const dataUrl = sourceImage.startsWith("data:") ? sourceImage : await fetchAsDataUrl(sourceImage);
 
@@ -28,13 +44,22 @@ export const generate3DView = async({ sourceImage }: Generate3DViewParams) => {
         throw new Error('Invalid source image payload');
     }
 
-    const response = await puter.ai.txt2img(ROOMIFY_RENDER_PROMPT, {
-        provider: "gemini",
-        model: "gemini-2.5-flash-image-preview",
-        input_image: base64Data, 
-        input_image_mime_type: mimeType, 
-        ratio: {w: 1024, h: 1024}
+    const buildOptions = (quality?: string) => ({
+        model: IMAGE_MODEL,
+        input_image: base64Data,
+        input_image_mime_type: mimeType,
+        ratio: IMAGE_RENDER_RATIO,
+        ...(quality ? { quality } : {}),
     });
+
+    let response;
+
+    try {
+        response = await puter.ai.txt2img(ROOMIFY_RENDER_PROMPT, buildOptions(IMAGE_QUALITY));
+    } catch (error) {
+        console.warn(`Render at ${IMAGE_QUALITY} failed, falling back to default quality: ${error}`);
+        response = await puter.ai.txt2img(ROOMIFY_RENDER_PROMPT, buildOptions());
+    }
 
     const rawImageUrl =
         typeof response === "string"
@@ -49,6 +74,8 @@ export const generate3DView = async({ sourceImage }: Generate3DViewParams) => {
     }
 
     const renderedImage = rawImageUrl.startsWith("data:") ? rawImageUrl : await fetchAsDataUrl(rawImageUrl);
+
+    await logRenderedSize(renderedImage);
 
     return {
         renderedImage,
